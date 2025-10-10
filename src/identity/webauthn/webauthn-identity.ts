@@ -56,7 +56,7 @@ export class WebAuthnIdentity extends PublicKeyIdentity {
 
   static async getCredential(
     credentialId: ArrayBuffer,
-    challenge: Uint8Array = makeRandomBytes(),
+    challenge: Uint8Array = new Uint8Array(makeRandomBytes()),
   ): Promise<PublicKeyCredential> {
     checkBrowserSupport()
     validateChallenge(challenge)
@@ -116,7 +116,9 @@ export class WebAuthnIdentity extends PublicKeyIdentity {
   }
 }
 
-async function createPublicKeyCredential(challenge = makeRandomBytes()) {
+async function createPublicKeyCredential(
+  challenge = new Uint8Array(makeRandomBytes()),
+) {
   validateChallenge(challenge)
   const publicKey: PublicKeyCredentialCreationOptions = {
     challenge,

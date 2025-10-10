@@ -5,6 +5,7 @@ import cbor from "cbor"
 import { Network } from "../../.."
 import { AnonymousIdentity } from "../../../../identity"
 import { AsyncStatusResult } from ".."
+import { bufToArrayBuffer } from "../../../../utils"
 
 describe("Async", () => {
   it("handleAsyncToken()", async () => {
@@ -17,18 +18,20 @@ describe("Async", () => {
         return makeAsyncStatusPollResponseMessage(
           AsyncStatusResult.Done,
           // create the CoseSign1 structure that represents the payload
-          cbor.encode([
-            null,
-            null,
-            cbor.encode(
-              tag(
-                10002,
-                new Map([
-                  [4, cbor.encode(new Map([[0, ["data", "returned"]]]))],
-                ]),
+          bufToArrayBuffer(
+            cbor.encode([
+              null,
+              null,
+              cbor.encode(
+                tag(
+                  10002,
+                  new Map([
+                    [4, cbor.encode(new Map([[0, ["data", "returned"]]]))],
+                  ]),
+                ),
               ),
-            ),
-          ]),
+            ]),
+          ),
         )
       })
     const async = setupAsync(mockCall)

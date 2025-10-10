@@ -10,7 +10,9 @@ import {
   RangeBounds,
 } from "../network"
 import { RangeType } from "../network/modules/events/events"
+import { bufToArrayBuffer } from "./buffer"
 
+export * from "./buffer"
 export * from "./transactions"
 
 export function applyMixins<N extends Network, M extends NetworkModule[]>(
@@ -45,11 +47,11 @@ export function throwOnErrorResponse(msg: Message) {
   return msg
 }
 
-export function makeRandomBytes(size = 32) {
+export function makeRandomBytes(size = 32): ArrayBuffer {
   if (typeof globalThis.crypto === "undefined") {
-    return nodeCrypto.randomBytes(size)
+    return bufToArrayBuffer(nodeCrypto.randomBytes(size))
   }
-  return crypto.getRandomValues(new Uint8Array(size))
+  return crypto.getRandomValues(new Uint8Array(size)).buffer
 }
 
 export function setRangeBound<T>({

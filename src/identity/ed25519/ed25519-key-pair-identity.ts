@@ -1,9 +1,11 @@
 import forge, { pki } from "node-forge"
 import * as bip39 from "bip39"
 import { CoseKey } from "../../message/cose"
-const ed25519 = pki.ed25519
 import { Identity, PublicKeyIdentity } from "../types"
 import { Address } from "../address"
+import { bufToArrayBuffer } from "../../utils"
+
+const ed25519 = pki.ed25519
 
 export class Ed25519KeyPairIdentity extends PublicKeyIdentity {
   static dataType = "ed25519"
@@ -37,7 +39,10 @@ export class Ed25519KeyPairIdentity extends PublicKeyIdentity {
 
   static fromHex(hex: string | pki.ed25519.NativeBuffer) {
     const keys = ed25519.generateKeyPair({ seed: hex })
-    return new Ed25519KeyPairIdentity(keys.publicKey, keys.privateKey)
+    return new Ed25519KeyPairIdentity(
+      bufToArrayBuffer(keys.publicKey),
+      bufToArrayBuffer(keys.privateKey),
+    )
   }
 
   static fromPem(pem: string): Ed25519KeyPairIdentity {
@@ -52,10 +57,12 @@ export class Ed25519KeyPairIdentity extends PublicKeyIdentity {
   }
 
   async sign(data: ArrayBuffer): Promise<ArrayBuffer> {
-    return ed25519.sign({
-      message: data as Uint8Array,
-      privateKey: this.privateKey as Uint8Array,
-    })
+    return bufToArrayBuffer(
+      ed25519.sign({
+        message: Buffer.from(data),
+        privateKey: Buffer.from(this.privateKey),
+      }),
+    )
   }
   async verify(m: ArrayBuffer): Promise<boolean> {
     throw new Error("Method not implemented.")

@@ -104,7 +104,7 @@ function makeMultisigSubmitTxnResponse({
   accountSource: string
   memo?: Memo
   submittedTxn: Map<number, unknown>
-  token?: ArrayBuffer
+  token?: Uint8Array
   threshold: number
   executeAutomatically: boolean
   expireDate?: number
@@ -135,7 +135,7 @@ function makeMultisigTxnResponse({
   id: number
   txnTypeIndices?: EventTypeIndices
   accountSource: string
-  token?: ArrayBuffer
+  token?: Uint8Array
   actor: string
   time: number
 }) {

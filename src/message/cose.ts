@@ -9,9 +9,10 @@ import {
 import { Message } from "../message"
 import { CborData, CborMap, tag } from "./cbor"
 import { HIGH_WATER_MARK } from "../const"
+import { bufToArrayBuffer } from "../utils"
 
 export const ANONYMOUS = Buffer.from([0x00])
-export const EMPTY = Buffer.alloc(0)
+export const EMPTY = new ArrayBuffer(0)
 
 export const decoders = {
   tags: {
@@ -72,10 +73,13 @@ export class CoseMessage {
     )
 
     const unprotectedHeader = await identity.getUnprotectedHeader(
-      cborContent,
-      cborProtectedHeader,
+      bufToArrayBuffer(cborContent),
+      bufToArrayBuffer(cborProtectedHeader),
     )
-    const signature = await identity.sign(toBeSigned, unprotectedHeader)
+    const signature = await identity.sign(
+      bufToArrayBuffer(toBeSigned),
+      unprotectedHeader,
+    )
 
     return new CoseMessage(
       protectedHeader,

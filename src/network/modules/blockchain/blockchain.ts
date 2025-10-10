@@ -1,56 +1,57 @@
 import { NetworkModule } from "../types"
 
 interface BlockIdentifier {
-  hash: ArrayBuffer,
-  height: number,
+  hash: ArrayBuffer
+  height: number
 }
 
 // One or the other, not both
 interface SingleBlockQuery {
-  hash?: ArrayBuffer,
-  height?: number,
+  hash?: ArrayBuffer
+  height?: number
 }
 
 // One or the other, not both
 interface SingleTransactionQuery {
-  hash?: ArrayBuffer,
-  blockTxIdx?: [SingleBlockQuery, number],
+  hash?: ArrayBuffer
+  blockTxIdx?: [SingleBlockQuery, number]
 }
 
 interface TransactionIdentifier {
-  hash: ArrayBuffer,
+  hash: ArrayBuffer
 }
 
 export interface BlockchainTransaction {
-  transactionIdentifier: TransactionIdentifier,
-  transactionRequest?: ArrayBuffer,
-  transactionResponse?: ArrayBuffer,
-  [key: string]: any,
+  transactionIdentifier: TransactionIdentifier
+  transactionRequest?: ArrayBuffer
+  transactionResponse?: ArrayBuffer
+  [key: string]: any
 }
 
 export interface BlockchainBlock {
-  blockIdentifier: BlockIdentifier,
-  parentBlockIdentifier?: BlockIdentifier,
-  appHash?: ArrayBuffer,
-  timestamp?: number,
-  totalTxs: number,
-  transactions: BlockchainTransaction[],
+  blockIdentifier: BlockIdentifier
+  parentBlockIdentifier?: BlockIdentifier
+  appHash?: ArrayBuffer
+  timestamp?: number
+  totalTxs: number
+  transactions: BlockchainTransaction[]
   // 6 => [ * bstr ], NOT IMPLEMENTED
-  [key: string]: any,
+  [key: string]: any
 }
 
 export interface BlockchainInfo {
-  blockIdentifier: BlockIdentifier,
-  serverStateHash?: ArrayBuffer,
-  earliestQueryableHeight?: number,
+  blockIdentifier: BlockIdentifier
+  serverStateHash?: ArrayBuffer
+  earliestQueryableHeight?: number
 }
-
 
 interface Blockchain extends NetworkModule {
   _namespace_: string
   info: () => Promise<BlockchainInfo>
   block: (params: SingleBlockQuery) => Promise<BlockchainBlock>
-  transaction: (params: SingleTransactionQuery) => Promise<BlockchainTransaction>
+  transaction: (
+    params: SingleTransactionQuery,
+  ) => Promise<BlockchainTransaction>
   request: (params: SingleTransactionQuery) => Promise<ArrayBuffer>
   response: (params: SingleTransactionQuery) => Promise<ArrayBuffer>
 }
@@ -74,7 +75,9 @@ export const Blockchain: Blockchain = {
   },
 
   // Untested
-  async transaction(params: SingleTransactionQuery): Promise<BlockchainTransaction> {
+  async transaction(
+    params: SingleTransactionQuery,
+  ): Promise<BlockchainTransaction> {
     const cborParams = makeTransactionParam(params)
     const message = await this.call("blockchain.transaction", cborParams)
     const payload = message.getPayload()
@@ -87,7 +90,7 @@ export const Blockchain: Blockchain = {
 
   async response(_params: SingleTransactionQuery): Promise<ArrayBuffer> {
     throw new Error("Not implemented")
-  }
+  },
 }
 
 function getBlockchainInfo(data: Map<number, any>): BlockchainInfo {
@@ -114,19 +117,24 @@ function getBlockchainBlock(data: Map<number, any>): BlockchainBlock {
     appHash: data.get(0)?.get(2),
     timestamp: data.get(0)?.get(3),
     totalTxs: data.get(0)?.get(4),
-    transactions: data.get(0)?.get(5).map((tx: Map<number, any>) => {
-      return {
-        transactionIdentifier: {
-          hash: tx.get(0)?.get(0),
-        },
-        transactionRequest: tx.get(1),
-        transactionResponse: tx.get(2),
-      }
-    })
+    transactions: data
+      .get(0)
+      ?.get(5)
+      .map((tx: Map<number, any>) => {
+        return {
+          transactionIdentifier: {
+            hash: tx.get(0)?.get(0),
+          },
+          transactionRequest: tx.get(1),
+          transactionResponse: tx.get(2),
+        }
+      }),
   }
 }
 
-function getBlockchainTransaction(data: Map<number, any>): BlockchainTransaction {
+function getBlockchainTransaction(
+  data: Map<number, any>,
+): BlockchainTransaction {
   return {
     transactionIdentifier: {
       hash: data.get(0)?.get(0),
