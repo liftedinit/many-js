@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.3.1] - 2026-12-07
+
+### Bug Fixes
+
+- Stop shipping test and build tooling as runtime dependencies ([#128](https://github.com/liftedinit/many-js/issues/128))
+
+### CI
+
+- Move CI and releases to GitHub Actions ([#129](https://github.com/liftedinit/many-js/issues/129))
+
 ## [0.3.0] - 2024-01-24
 
 ### Bug Fixes
