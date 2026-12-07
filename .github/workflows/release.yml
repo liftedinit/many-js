@@ -100,10 +100,12 @@ jobs:
           PRERELEASE: ${{ needs.validate.outputs.prerelease }}
         # A pre-release goes to the "next" dist-tag so "latest" keeps pointing at
         # the last full release.
+        # The leading ./ matters: npm reads a bare "dir/file.tgz" as a GitHub
+        # "owner/repo" shorthand and tries to clone it.
         run: |
           ls -l package
           flags=()
           if [[ "$PRERELEASE" == "true" ]]; then
             flags+=(--tag next)
           fi
-          npm publish package/*.tgz --access public "${flags[@]}"
+          npm publish ./package/*.tgz --access public "${flags[@]}"
