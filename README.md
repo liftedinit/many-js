@@ -1,4 +1,4 @@
-[![ci](https://img.shields.io/circleci/build/gh/liftedinit/many-js)](https://app.circleci.com/pipelines/gh/liftedinit/many-js)
+[![ci](https://github.com/liftedinit/many-js/actions/workflows/ci.yml/badge.svg)](https://github.com/liftedinit/many-js/actions/workflows/ci.yml)
 [![coverage](https://img.shields.io/codecov/c/gh/liftedinit/many-js)](https://app.codecov.io/gh/liftedinit/many-js)
 
 # Many Library

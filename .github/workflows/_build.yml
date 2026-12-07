@@ -1,0 +1,57 @@
+name: Build artifacts
+permissions:
+  contents: read
+
+on:
+  workflow_call:
+    inputs:
+      release_id:
+        description: Identifier used in the checksum file name (a tag, a PR number or a branch name)
+        required: true
+        type: string
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          # No dependency cache, so a cache entry can never stand in for the lockfile install.
+          package-manager-cache: false
+      - name: Install dependencies
+        run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Package release assets
+        env:
+          RELEASE_ID: ${{ inputs.release_id }}
+          # On pull requests github.sha is the temporary merge commit, not the PR head.
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        # File names, archive layout and checksum format match the earlier CircleCI
+        # pipeline, so anything consuming release assets keeps working. The double
+        # underscore stands for two variables that pipeline never set.
+        run: |
+          mkdir -p artifacts
+          tar -czf artifacts/dist.tar.gz ./dist
+          sha1sum artifacts/dist.tar.gz > "artifacts/shasum_${RELEASE_ID}_${COMMIT_SHA}__.txt"
+          cat artifacts/shasum_*.txt
+      - name: Pack npm tarball
+        # dist is already built, so the prepare script does not need to run again.
+        run: |
+          mkdir -p npm-package
+          npm pack --ignore-scripts --pack-destination npm-package
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-assets
+          path: artifacts/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-package
+          path: npm-package/
+          if-no-files-found: error
