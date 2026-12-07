@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.3.2] - 2026-12-07
+
+### CI
+
+- Publish the npm tarball by explicit file path ([#130](https://github.com/liftedinit/many-js/issues/130))
+
 ## [0.3.1] - 2026-12-07
 
 ### Bug Fixes
